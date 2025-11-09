@@ -12,69 +12,50 @@ public class RuleEngine {
 	private GameState hasWon(BiFunction<Integer, Integer, String> getNext) {
 		
 		for (int i = 0; i < 3; ++i) {
-				boolean complete = true;
-				for (int j = 0; j < 3; ++j) {
-					
-					if ( getNext.apply(i, 0) == null || getNext.apply(i, j) == null || !getNext.apply(i, 0).equals(getNext.apply(i, j))) {
-						complete = false;
-					}
-				}
-				if (complete)
-					return new GameState(complete, getNext.apply(i, 0));
+				final int ii = i;
+				Function<Integer, String> traversal = j -> getNext.apply(ii, j);
+				GameState traversalGameState = hasWonDiag(traversal);
+				if (traversalGameState.isOver())
+						return traversalGameState;
 		}
 		return new GameState(false, "-");
 	}
 	
+	private GameState hasWonDiag(Function<Integer, String> getNext) {
+
+			for (int i = 0; i < 3; ++i) {
+				if (getNext.apply(i) == null ||  !getNext.apply(0).equals(getNext.apply(i))) {
+					return new GameState(false, "-");
+				}
+			}
+
+		return new GameState(true, getNext.apply(0));
+	}
 	
 	public GameState getState(Board board) {
 		
 		if (board instanceof TicTacToe) {
 			final TicTacToe inputBoard = (TicTacToe)board;
 			
-			
-			
-			BiFunction<Integer, Integer, String> getNextRow = (i, j) -> inputBoard.getSymbol(i, j);
-			BiFunction<Integer, Integer, String> getNextCol = (i, j) -> inputBoard.getSymbol(j, i);
-			
-			GameState rowGameState = hasWon(getNextRow);
+			GameState rowGameState = hasWon((i, j) -> inputBoard.getSymbol(i, j));
 			if (rowGameState.isOver()) {
 				return rowGameState;
 			}
 			
-			GameState colGameState = hasWon(getNextCol);
+			GameState colGameState = hasWon((i, j) -> inputBoard.getSymbol(j, i));
 			if (colGameState.isOver()) {
 				return colGameState;
 			}
 
-
-			String firstChar = inputBoard.getSymbol(0,0);
-			boolean diaComplete = firstChar != null;
-			if (firstChar != null) {
-				for (int i = 1; i < 3; ++i) {
-					if (!firstChar.equals(inputBoard.getSymbol(i,i))) {
-						diaComplete = false;
-						break;
-					}
-				}
+			GameState diaGameState = hasWonDiag(i -> inputBoard.getSymbol(i, i));
+			if (diaGameState.isOver()) {
+				return diaGameState;
 			}
-
-			if (diaComplete) {
-				return new GameState(true, firstChar);
-			}
-
-			firstChar = inputBoard.getSymbol(0,2);
-			boolean revDiaComplete = firstChar != null;
-			if (firstChar != null) {
-				for (int i = 0; i < 3; ++i) {
-					if (!firstChar.equals(inputBoard.getSymbol(i,2-i))) {
-						revDiaComplete = false;
-						break;
-					}
-				}
-			}
-
-			if (revDiaComplete) {
-				return new GameState(true, firstChar);
+			
+			GameState revDiaGameState = hasWonDiag( i -> inputBoard.getSymbol(i, 2-i));
+			
+			if (revDiaGameState.isOver()) {
+				return revDiaGameState;
 			}
 
 			int filled = 0;
