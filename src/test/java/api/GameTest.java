@@ -19,14 +19,12 @@ public class GameTest {
 	
 	GameEngine gameEngine;
 	RuleEngine ruleEngine;
-	AiPlayer aiEngine;
 	
 	@BeforeEach
 	void setup() {
 		
 		gameEngine = new GameEngine();
 		ruleEngine = new RuleEngine();
-		aiEngine = new AiPlayer();
 		
 	}
 	
@@ -34,29 +32,10 @@ public class GameTest {
 	@Test
 	void checkForRowWin() {
 		Board board =  gameEngine.start("TicTacToe");
-
-		Player human = new Player("X");
-		Player computer = new Player("O");
-		System.out.println("Game : Human->" + human + ", Computer" + computer);
-		int[][] moves = new int[][] {{2, 0}, {2, 1}, {2, 2}};
-
-		int next = 0;
-		while (!ruleEngine.getState(board).isOver()) {
-			System.out.println(board.toString());
-			System.out.println("Make your move!");
-			int row = moves[next][0];
-			int col = moves[next][1];
-			++next;
-			Move move = new Move(new Cell(row, col), human);
-			gameEngine.move(board, move);
-
-			if (!ruleEngine.getState(board).isOver()) {
-				Move oppoMove = aiEngine.suggestMove(computer, board);
-				gameEngine.move(board, oppoMove);
-			}
-		}
-
-//		System.out.println("winner : " + ruleEngine.getState(board));
+		int[][] firstPlayerMoves = {{2, 0}, {2, 1}, {2, 2}};
+		int[][] secondPlayerMoves  = {{0, 0}, {0, 1}, {0, 2}};
+		playGame(board, firstPlayerMoves, secondPlayerMoves);
+		
 		assertTrue(ruleEngine.getState(board).isOver());
 		assertEquals(ruleEngine.getState(board).player(), "X");
 		
@@ -66,8 +45,9 @@ public class GameTest {
 	@Test
 	void checkForColWin() {
 		Board board =  gameEngine.start("TicTacToe");
-		int[][] moves = new int[][] {{0, 0}, {1, 0}, {2, 0}};
-		playGame(board, moves);
+		int[][] firstPlayerMoves = {{2, 2}, {1, 2}, {0, 2}};
+		int[][] secondPlayerMoves  = {{0, 0}, {0, 1}, {1, 0}};
+		playGame(board, firstPlayerMoves, secondPlayerMoves);
 		assertTrue(ruleEngine.getState(board).isOver());
 		assertEquals(ruleEngine.getState(board).player(), "X");
 		
@@ -77,8 +57,9 @@ public class GameTest {
 	@Test
 	void checkForDiagWin() {
 		Board board =  gameEngine.start("TicTacToe");
-		int[][] moves = new int[][] {{0, 0}, {1, 1}, {2, 2}};
-		playGame(board, moves);
+		int[][] firstPlayerMoves = {{0, 0}, {1, 1}, {2, 0}};
+		int[][] secondPlayerMoves  = {{0, 1}, {1, 0}, {0, 2}};
+		playGame(board, firstPlayerMoves, secondPlayerMoves);
 		assertTrue(ruleEngine.getState(board).isOver());
 		assertEquals(ruleEngine.getState(board).player(), "X");
 		
@@ -87,14 +68,15 @@ public class GameTest {
 	@Test
 	void checkForRevDiagWin() {
 		Board board =  gameEngine.start("TicTacToe");
-		int[][] moves = new int[][] {{0, 2}, {1, 1}, {2, 0}};
-		playGame(board, moves);
+		int[][] firstPlayerMoves = {{0, 2}, {1, 1}, {2, 0}};
+		int[][] secondPlayerMoves  = {{0, 0}, {0, 1}, {1, 0}};
+		playGame(board, firstPlayerMoves, secondPlayerMoves);
 		assertTrue(ruleEngine.getState(board).isOver());
 		assertEquals(ruleEngine.getState(board).player(), "X");
 		
 	}
 	
-	void playGame(Board board, int[][] moves) {
+	void playGame(Board board, int[][] firstPlayerMoves, int[][] secondPlayerMoves) {
 		
 
 		Player human = new Player("X");
@@ -105,17 +87,20 @@ public class GameTest {
 		while (!ruleEngine.getState(board).isOver()) {
 			System.out.println(board.toString());
 			System.out.println("Make your move!");
-			int row = moves[next][0];
-			int col = moves[next][1];
-			++next;
+			int row = firstPlayerMoves[next][0];
+			int col = firstPlayerMoves[next][1];
 			Move move = new Move(new Cell(row, col), human);
 			gameEngine.move(board, move);
 
 			if (!ruleEngine.getState(board).isOver()) {
-				Move oppoMove = aiEngine.suggestMove(computer, board);
+				int sRow = secondPlayerMoves[next][0];
+				int sCol = secondPlayerMoves[next][1];
+				Move oppoMove = new Move(new Cell(sRow, sCol), human);
 				gameEngine.move(board, oppoMove);
 			}
+			++next;
 		}
+		System.out.println(board.toString());
 
 	}
 	

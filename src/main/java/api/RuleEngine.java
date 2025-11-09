@@ -13,11 +13,11 @@ public class RuleEngine {
 			boolean rowComplete = true;
 			String firstChar = null;
 			for (int i = 0; i < 3; ++i) {
-				firstChar = inputBoard.getCells(i, 0);
+				firstChar = inputBoard.getSymbol(i, 0);
 				rowComplete = firstChar != null;
 				if (firstChar != null) {
 					for (int j = 1; j < 3; ++j) {
-						if (!firstChar.equals(inputBoard.getCells(i,j))) {
+						if (!firstChar.equals(inputBoard.getSymbol(i,j))) {
 							rowComplete = false;
 						}
 					}
@@ -34,11 +34,11 @@ public class RuleEngine {
 
 			boolean colComplete = true;
 			for (int i = 0; i < 3; ++i) {
-				firstChar = inputBoard.getCells(0,i);
+				firstChar = inputBoard.getSymbol(0,i);
 				colComplete = firstChar != null;
 				if (firstChar != null) {
 					for (int j = 1; j < 3; ++j) {
-						if (!firstChar.equals(inputBoard.getCells(j,i))) {
+						if (!firstChar.equals(inputBoard.getSymbol(j,i))) {
 							colComplete = false;
 						}
 					}
@@ -53,11 +53,11 @@ public class RuleEngine {
 			}
 
 
-			firstChar = inputBoard.getCells(0,0);
+			firstChar = inputBoard.getSymbol(0,0);
 			boolean diaComplete = firstChar != null;
 			if (firstChar != null) {
 				for (int i = 1; i < 3; ++i) {
-					if (!firstChar.equals(inputBoard.getCells(i,i))) {
+					if (!firstChar.equals(inputBoard.getSymbol(i,i))) {
 						diaComplete = false;
 						break;
 					}
@@ -68,11 +68,11 @@ public class RuleEngine {
 				return new GameState(true, firstChar);
 			}
 
-			firstChar = inputBoard.getCells(0,2);
+			firstChar = inputBoard.getSymbol(0,2);
 			boolean revDiaComplete = firstChar != null;
 			if (firstChar != null) {
 				for (int i = 0; i < 3; ++i) {
-					if (!firstChar.equals(inputBoard.getCells(i,2-i))) {
+					if (!firstChar.equals(inputBoard.getSymbol(i,2-i))) {
 						revDiaComplete = false;
 						break;
 					}
@@ -86,7 +86,7 @@ public class RuleEngine {
 			int filled = 0;
 			for (int i = 0; i < 3; ++i) {
 				for (int j = 0; j < 3; ++j) {
-					if (((TicTacToe)board).getCells(i,j) != null) {
+					if (((TicTacToe)board).getSymbol(i,j) != null) {
 						filled++;
 						break;
 					}

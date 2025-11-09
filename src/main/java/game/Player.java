@@ -17,4 +17,10 @@ public class Player {
 		return "Player [symbol=" + symbol + "]";
 	}
 	
+	public Player flip() {
+		if (symbol == null)
+			return null;
+		return new Player(symbol.equals("X") ? "O" : "X");
+	}
+	
 }
