@@ -1,59 +1,53 @@
 package api;
 
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
 import boards.TicTacToe;
 import game.Board;
 import game.GameState;
 
 public class RuleEngine {
 
+	private GameState hasWon(BiFunction<Integer, Integer, String> getNext) {
+		
+		for (int i = 0; i < 3; ++i) {
+				boolean complete = true;
+				for (int j = 0; j < 3; ++j) {
+					
+					if ( getNext.apply(i, 0) == null || getNext.apply(i, j) == null || !getNext.apply(i, 0).equals(getNext.apply(i, j))) {
+						complete = false;
+					}
+				}
+				if (complete)
+					return new GameState(complete, getNext.apply(i, 0));
+		}
+		return new GameState(false, "-");
+	}
+	
+	
 	public GameState getState(Board board) {
-
+		
 		if (board instanceof TicTacToe) {
 			final TicTacToe inputBoard = (TicTacToe)board;
-			boolean rowComplete = true;
-			String firstChar = null;
-			for (int i = 0; i < 3; ++i) {
-				firstChar = inputBoard.getSymbol(i, 0);
-				rowComplete = firstChar != null;
-				if (firstChar != null) {
-					for (int j = 1; j < 3; ++j) {
-						if (!firstChar.equals(inputBoard.getSymbol(i,j))) {
-							rowComplete = false;
-						}
-					}
-				}
-				if (rowComplete) {
-					break;
-				}
+			
+			
+			
+			BiFunction<Integer, Integer, String> getNextRow = (i, j) -> inputBoard.getSymbol(i, j);
+			BiFunction<Integer, Integer, String> getNextCol = (i, j) -> inputBoard.getSymbol(j, i);
+			
+			GameState rowGameState = hasWon(getNextRow);
+			if (rowGameState.isOver()) {
+				return rowGameState;
 			}
-
-			if (rowComplete) {
-				return new GameState(true, firstChar);
+			
+			GameState colGameState = hasWon(getNextCol);
+			if (colGameState.isOver()) {
+				return colGameState;
 			}
 
 
-			boolean colComplete = true;
-			for (int i = 0; i < 3; ++i) {
-				firstChar = inputBoard.getSymbol(0,i);
-				colComplete = firstChar != null;
-				if (firstChar != null) {
-					for (int j = 1; j < 3; ++j) {
-						if (!firstChar.equals(inputBoard.getSymbol(j,i))) {
-							colComplete = false;
-						}
-					}
-				}
-				if (colComplete) {
-					break;
-				}
-			}
-
-			if (colComplete) {
-				return new GameState(true, firstChar);
-			}
-
-
-			firstChar = inputBoard.getSymbol(0,0);
+			String firstChar = inputBoard.getSymbol(0,0);
 			boolean diaComplete = firstChar != null;
 			if (firstChar != null) {
 				for (int i = 1; i < 3; ++i) {
